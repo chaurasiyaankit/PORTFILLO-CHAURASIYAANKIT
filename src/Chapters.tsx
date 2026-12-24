@@ -1,17 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpRight,
-  Asterisk,
-  Check,
-  Copy,
-  MapPin,
-  Minus,
-  Plus,
-} from 'lucide-react'
-import { DOMAINS, strokes } from './data'
-import { logos } from './space'
+import { ArrowDown, ArrowUp, ArrowUpRight, Asterisk, Check, Copy, MapPin } from 'lucide-react'
+import { strokes } from './data'
+import { Skills } from './Skills'
 import resume from './assets/RESUME_MAIN.pdf'
 import './chapters.css'
 
@@ -76,111 +66,6 @@ function About() {
             />
           ))}
         </div>
-      </div>
-    </section>
-  )
-}
-
-// Project an evenly spaced set of logos onto a sphere. Only animate the visible
-// section, keeping the same orientation when the visitor scrolls away and back.
-function SkillGlobe({ selection }: { selection: number }) {
-  const root = useRef<HTMLDivElement>(null)
-  const rotation = useRef(0)
-  useEffect(() => {
-    rotation.current += 0.65
-  }, [selection])
-  useEffect(() => {
-    const globe = root.current!
-    const points = Array.from(globe.children) as HTMLElement[]
-    const positions = points.map((_, i) => {
-      const y = 1 - (2 * (i + 0.5)) / points.length
-      return { y, r: Math.sqrt(1 - y * y), angle: i * 2.399963 }
-    })
-    let frame = 0,
-      last = 0,
-      angle = 0
-    const draw = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000)
-      last = now
-      rotation.current += dt * 0.18
-      angle += (rotation.current - angle) * Math.min(1, dt * 4)
-      positions.forEach(({ y, r, angle: a }, i) => {
-        const x = r * Math.sin(a + angle),
-          z = r * Math.cos(a + angle)
-        const depth = z * 0.94 + y * 0.34
-        const el = points[i]
-        el.style.left = 50 + 42 * x + '%'
-        el.style.top = 50 + 42 * (y * 0.94 - z * 0.34) + '%'
-        el.style.transform = 'translate(-50%,-50%) scale(' + (0.78 + 0.38 * depth) + ')'
-        el.style.opacity = String(0.66 + 0.34 * depth)
-        el.style.zIndex = String(Math.round((1 + depth) * 100))
-      })
-      if (!still) frame = requestAnimationFrame(draw)
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame)
-      if (entry.isIntersecting) draw(performance.now())
-    })
-    observer.observe(globe)
-    return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [])
-  return (
-    <div className="globeFrame" aria-hidden="true">
-      <div ref={root} className="skillGlobe">
-        {logos.map((icon) => (
-          <span key={icon.title} title={icon.title}>
-            <svg viewBox="0 0 24 24" fill={'#' + icon.hex}>
-              <path d={icon.path} />
-            </svg>
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function Skills() {
-  const [active, setActive] = useState(0)
-  return (
-    <section id="skills" className="chapter" aria-labelledby="skills-title">
-      <div className="skillArt">
-        <h2 id="skills-title">
-          Skills<sup>({String(DOMAINS.length).padStart(2, '0')})</sup>
-        </h2>
-        <SkillGlobe selection={active} />
-      </div>
-      <div className="domains">
-        {DOMAINS.map(({ title, skills }, i) => {
-          const expanded = active === i
-          return (
-            <div className="domain" key={title}>
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={'domain-' + i}
-                  onClick={() => setActive(expanded ? -1 : i)}
-                >
-                  <span>0{i + 1}</span>
-                  {title}
-                  {expanded ? <Minus /> : <Plus />}
-                </button>
-              </h3>
-              <div className="tools" id={'domain-' + i} aria-hidden={!expanded}>
-                <ul>
-                  {skills.map((skill, j) => (
-                    <li key={skill} style={{ transitionDelay: expanded ? j * 35 + 'ms' : '0ms' }}>
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )
-        })}
       </div>
     </section>
   )
@@ -366,7 +251,7 @@ export function Chapters() {
         </a>
       </div>
       <About />
-      <Skills />
+      <Skills still={still} />
       <Contact />
     </div>
   )

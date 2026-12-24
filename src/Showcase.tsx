@@ -26,7 +26,7 @@ const flight = count + 1.85
 const navigation = performance.getEntriesByType('navigation')[0] as
   PerformanceNavigationTiming | undefined
 const refresh = navigation?.type === 'reload'
-if (refresh && !location.hash.startsWith('#project-')) {
+if (refresh && location.hash !== '#skills' && !location.hash.startsWith('#project-')) {
   history.scrollRestoration = 'manual'
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
   window.scrollTo({ top: 0, behavior: 'instant' })
