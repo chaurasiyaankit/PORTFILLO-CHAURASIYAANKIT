@@ -1,5 +1,5 @@
 import ngoImg from './assets/images/ngo.webp'
-import nuraImg from './assets/images/nura.webp'
+import nuraImg from '../NURa.png'
 import evSmartNavImg from './assets/images/ev_smart_nav.webp'
 
 export const projects = [
@@ -34,7 +34,7 @@ export const projects = [
     description:
       'A desktop assistant that responds to voice commands and hand gestures. Its browser agent can navigate websites and fill out forms.',
     image: nuraImg,
-    height: 634,
+    height: 675,
     liveUrl: null,
     githubUrl: null,
     techStack: ['Python', 'OpenAI APIs', 'FastAPI', 'OpenCV', 'WebSockets'],

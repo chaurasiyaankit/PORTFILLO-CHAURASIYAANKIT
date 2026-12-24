@@ -2,7 +2,7 @@ import { useRef, useState, useCallback } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 
 import ngoImg from '../../assets/images/ngo.webp';
-import nuraImg from '../../assets/images/nura.webp';
+import nuraImg from '../../../NURa.png';
 import evSmartNavImg from '../../assets/images/ev_smart_nav.webp';
 
 const projects = [

@@ -544,7 +544,11 @@ h1,
   transition: scale 0.45s;
 }
 .focusCard:nth-child(3) {
+  aspect-ratio: 16 / 9;
   outline: 1px solid #30637577;
+}
+.focusCard:nth-child(3) img {
+  object-fit: contain;
 }
 .focusCard:nth-child(2) img {
   object-position: 68% 50%;
