@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Asterisk,
   ArrowDown,
@@ -21,23 +21,35 @@ import resume from './assets/RESUME_MAIN.pdf'
 
 const count = projects.length
 const flight = count + 1.85
-const motion = matchMedia('(prefers-reduced-motion: reduce)')
+// On refresh the browser can restore a stale section fragment and scroll offset
+// even though the visitor was back at the portrait. Keep intentional deep links.
+const navigation = performance.getEntriesByType('navigation')[0] as
+  PerformanceNavigationTiming | undefined
+const refresh = navigation?.type === 'reload'
+if (refresh && !location.hash.startsWith('#project-')) {
+  history.scrollRestoration = 'manual'
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+const startAtHome = !location.hash || location.hash === '#home'
+const quiet = new URLSearchParams(location.search).get('motion') === 'off'
+
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const ease = (t: number) => t * t * (3 - 2 * t)
 const linkFor = (index: number) => '#project-' + projects[index - 1].id
 const linkedProject = () => projects.findIndex((_, i) => location.hash === linkFor(i + 1)) + 1
 const schedule = [
-  { at: 8900, scene: 1 },
-  { at: 12900, scene: 1, detail: true },
-  { at: 15700, scene: 1 },
-  { at: 16600, scene: 2 },
-  { at: 19500, scene: 2, detail: true },
-  { at: 22200, scene: 2 },
-  { at: 23100, scene: 3 },
-  { at: 25100, scene: 3, detail: true },
-  { at: 27400, scene: 3 },
-  { at: 27900, scene: flight },
-  { at: 31600, scene: 0 },
+  { at: 1800, scene: 1 },
+  { at: 5800, scene: 1, detail: true },
+  { at: 8600, scene: 1 },
+  { at: 9500, scene: 2 },
+  { at: 12400, scene: 2, detail: true },
+  { at: 15100, scene: 2 },
+  { at: 16000, scene: 3 },
+  { at: 18000, scene: 3, detail: true },
+  { at: 20300, scene: 3 },
+  { at: 20800, scene: flight },
+  { at: 24500, scene: 0 },
 ]
 
 function ProjectPanel({
@@ -134,11 +146,14 @@ export function Showcase() {
   const [intro, setIntro] = useState(0)
   const [scene, setScene] = useState(linkedProject)
   const [detail, setDetail] = useState(() => !!linkedProject())
-  const [playing, setPlaying] = useState(() => !motion.matches && !location.hash && scrollY < 2)
-  const [reduced, setReduced] = useState(motion.matches)
+  const [playing, setPlaying] = useState(startAtHome && !quiet)
+  const [reduced, setReduced] = useState(quiet)
+  const [animatePortrait, setAnimatePortrait] = useState(startAtHome && !quiet)
+  const [assembled, setAssembled] = useState(false)
+  const ready = useCallback(() => setAssembled(true), [])
   const travel = useRef<Disperse | null>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const lastWheel = useRef(0)
+  const lastWheel = useRef(-Infinity)
   const cardBox = useRef<HTMLDivElement>(null)
   const paint = useRef<ReturnType<typeof makeSpace> | null>(null)
   const state = useRef({ position: 0, amount: 0, panX: 0, panY: 0 })
@@ -158,51 +173,84 @@ export function Showcase() {
   }
   function replay() {
     home()
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+    setReduced(false)
+    setAssembled(false)
+    setAnimatePortrait(true)
     setIntro((i) => i + 1)
-    setPlaying(!motion.matches)
+    setPlaying(true)
+  }
+  function stopTour() {
+    setPlaying(false)
+    setAnimatePortrait(false)
+  }
+  function explore() {
+    setReduced(false)
+    go(1)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
   function showDetail(n: number) {
     go(n)
     setDetail(true)
   }
 
-  // Run once on entry. Any intentional input hands the tour over to the visitor.
+  // Wait for the last portrait tile. Only count visible time, so slow image
+  // downloads and background tabs can't skip the gallery or end the tour.
   useEffect(() => {
-    if (!playing) return
-    const stop = () => setPlaying(false)
-    const onScroll = () => {
-      if (scrollY > 8) stop()
+    if (!playing || !assembled) return
+    let elapsed = 0
+    let next = 0
+    let last = performance.now()
+    let frame = 0
+    function tick(now: number) {
+      elapsed += Math.max(0, Math.min(now - last, 100))
+      last = now
+      const cue = schedule[next]
+      if (elapsed >= cue.at) {
+        setScene(cue.scene)
+        setDetail(!!cue.detail)
+        next++
+        if (next === schedule.length) {
+          setPlaying(false)
+          return
+        }
+      }
+      frame = requestAnimationFrame(tick)
     }
-    const onVisibility = () => {
-      if (document.hidden) stop()
-    }
-    const timers = schedule.map(({ at, scene, detail }) =>
-      window.setTimeout(() => {
-        setScene(scene)
-        setDetail(!!detail)
-        if (!scene) stop()
-      }, at),
-    )
-    window.addEventListener('scroll', onScroll)
-    window.addEventListener('pointerdown', stop)
-    window.addEventListener('keydown', stop)
-    window.addEventListener('wheel', stop, { passive: true })
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      timers.forEach(clearTimeout)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('pointerdown', stop)
-      window.removeEventListener('keydown', stop)
-      window.removeEventListener('wheel', stop)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [playing, intro])
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, assembled])
 
   useEffect(() => {
-    const change = () => {
-      setReduced(motion.matches)
-      setPlaying(false)
+    if (!playing) return
+    const scroll = () => {
+      if (scrollY > 8) setPlaying(false)
     }
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') stopTour()
+      if (e.key === 'Tab') setPlaying(false)
+    }
+    const interact = (e: Event) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('a, button, input, textarea, summary, dialog')
+      ) {
+        setPlaying(false)
+      }
+    }
+    window.addEventListener('scroll', scroll)
+    window.addEventListener('keydown', keys)
+    window.addEventListener('pointerdown', interact)
+    window.addEventListener('wheel', interact, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('keydown', keys)
+      window.removeEventListener('pointerdown', interact)
+      window.removeEventListener('wheel', interact)
+    }
+  }, [playing])
+
+  useEffect(() => {
     const hash = () => {
       const n = linkedProject()
       setPlaying(false)
@@ -210,17 +258,15 @@ export function Showcase() {
       setDetail(!!n)
       if (n) window.scrollTo({ top: 0, behavior: 'instant' })
     }
-    motion.addEventListener('change', change)
     window.addEventListener('hashchange', hash)
     return () => {
-      motion.removeEventListener('change', change)
       window.removeEventListener('hashchange', hash)
     }
   }, [])
   useEffect(() => {
-    if (!active || detail) return
+    if (detail) return
     const keys = (e: KeyboardEvent) => {
-      if (e.altKey || e.metaKey || e.ctrlKey || scrollY > 8) return
+      if (!active || e.altKey || e.metaKey || e.ctrlKey || scrollY > 8) return
       if (e.key === 'Escape') home()
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault()
@@ -231,6 +277,7 @@ export function Showcase() {
     // continues through the regular document without trapping the visitor.
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey || scrollY > 2 || !event.deltaY) return
+      if (!active && (event.deltaY < 0 || reduced || open)) return
       const now = performance.now()
       if (now - lastWheel.current < 780) {
         event.preventDefault()
@@ -238,7 +285,7 @@ export function Showcase() {
       }
       if (event.deltaY > 0 && index === count) return
       event.preventDefault()
-      if (Math.abs(event.deltaY) < 4) return
+      if (event.deltaMode === 0 && Math.abs(event.deltaY) < 4) return
       lastWheel.current = now
       go(index + Math.sign(event.deltaY))
     }
@@ -248,7 +295,7 @@ export function Showcase() {
       window.removeEventListener('wheel', wheel)
       window.removeEventListener('keydown', keys)
     }
-  }, [active, detail, index])
+  }, [active, detail, index, reduced, open])
   useEffect(() => {
     if (!playing && scene === flight) setScene(count)
   }, [playing, scene])
@@ -347,7 +394,12 @@ export function Showcase() {
   return (
     <div
       id="home"
-      className={'stage' + (active ? ' exploring' : '') + (detail ? ' inspecting' : '')}
+      className={
+        'stage' +
+        (reduced ? ' quiet' : '') +
+        (active ? ' exploring' : '') +
+        (detail ? ' inspecting' : '')
+      }
     >
       <header inert={active}>
         <a
@@ -370,10 +422,8 @@ export function Showcase() {
           <a
             href="#work"
             onClick={(e) => {
-              if (!reduced) {
-                e.preventDefault()
-                go(1)
-              }
+              e.preventDefault()
+              explore()
             }}
           >
             Work
@@ -396,40 +446,61 @@ export function Showcase() {
           {open ? <X /> : <Menu />}
         </button>
       </header>
-      <section className="hero" inert={active}>
-        <Portrait key={intro} travel={travel} />
+      <section
+        className="hero"
+        inert={active}
+        onTouchStart={(e) => {
+          const t = e.touches[0]
+          touch.current = { x: t.clientX, y: t.clientY }
+        }}
+        onTouchEnd={(e) => {
+          const t = e.changedTouches[0]
+          if (
+            !open &&
+            scrollY < 4 &&
+            touch.current.x - t.clientX > Math.max(45, Math.abs(touch.current.y - t.clientY))
+          )
+            explore()
+        }}
+      >
+        <Portrait key={intro} travel={travel} animate={animatePortrait} onReady={ready} />
+        {playing && !assembled && (
+          <button
+            className="skipIntro"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={stopTour}
+          >
+            Skip intro <X />
+          </button>
+        )}
         <div className="heroInfo">
           <div className="intro">
             Software developer and AI engineer based in Bhopal. I build voice assistants, browser
             agents and EV route planners.
           </div>
           <div className="actions">
-            {!reduced && (
-              <button
-                className="tour"
-                onClick={playing ? () => setPlaying(false) : replay}
-                onPointerDown={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-              >
-                {playing ? (
-                  <>
-                    <Pause /> Stop tour
-                  </>
-                ) : (
-                  <>
-                    <Play /> Replay tour
-                  </>
-                )}
-              </button>
-            )}
+            <button
+              className="tour"
+              onClick={playing ? stopTour : replay}
+              onPointerDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              {playing ? (
+                <>
+                  <Pause /> Stop tour
+                </>
+              ) : (
+                <>
+                  <Play /> Replay tour
+                </>
+              )}
+            </button>
             <a
               className="scroll"
               href="#work"
               onClick={(e) => {
-                if (!reduced) {
-                  e.preventDefault()
-                  go(1)
-                }
+                e.preventDefault()
+                explore()
               }}
             >
               Explore the work{' '}
@@ -484,7 +555,7 @@ export function Showcase() {
             <List /> All projects
           </a>
           {playing && (
-            <button onClick={() => go(index)}>
+            <button onPointerDown={(e) => e.stopPropagation()} onClick={() => go(index)}>
               <Pause /> Stop tour
             </button>
           )}

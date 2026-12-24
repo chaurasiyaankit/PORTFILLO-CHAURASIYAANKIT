@@ -171,52 +171,78 @@ h2 {
   fill: currentColor;
   letter-spacing: -0.037em;
 }
-.opening {
-  display: none;
+.skipIntro {
+  position: absolute;
+  z-index: 5;
+  right: 3%;
+  bottom: 16px;
+  color: #ccc;
+  font-size: 13px;
+  padding: 8px 13px;
+  background: #101010d9;
+  border: 1px solid #555;
+  border-radius: 40px;
+  animation: conceal 0.25s 1.45s forwards;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .signature path {
-    stroke-dasharray: 1;
+.skipIntro svg {
+  width: 14px;
+  height: 14px;
+}
+.skipIntro:focus-visible {
+  animation: none;
+}
+@keyframes conceal {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.hero {
+  touch-action: pan-y pinch-zoom;
+}
+.signature path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.opening {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background: #090909;
+  z-index: 4;
+  pointer-events: none;
+  animation: reveal 0.58s 1.35s both;
+}
+.opening svg {
+  width: clamp(60px, 6vw, 96px);
+  overflow: visible;
+}
+.opening path {
+  stroke-dasharray: 1;
+  animation: pen 0.57s 0.14s ease-out both;
+}
+.opening path + path {
+  animation-delay: 0.48s;
+}
+@keyframes pen {
+  from {
     stroke-dashoffset: 1;
   }
-  .opening {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    inset: 0;
-    background: #090909;
-    z-index: 4;
-    pointer-events: none;
-    animation: reveal 0.58s 1.35s both;
+  to {
+    stroke-dashoffset: 0;
   }
-  .opening svg {
-    width: clamp(60px, 6vw, 96px);
-    overflow: visible;
+}
+@keyframes reveal {
+  from {
+    opacity: 1;
   }
-  .opening path {
-    stroke-dasharray: 1;
-    animation: pen 0.57s 0.14s ease-out both;
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
-  .opening path + path {
-    animation-delay: 0.48s;
-  }
-  @keyframes pen {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes reveal {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
+}
+@media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     article img {
       animation: zoom linear both;
@@ -856,17 +882,12 @@ body:has(.panel[open]) {
     gap: 4px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .stage * {
-    transition: none !important;
-    animation: none !important;
-  }
+.stage.quiet * {
+  transition: none !important;
+  animation: none !important;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .exploring .hero canvas {
-    visibility: hidden;
-  }
+.quiet.exploring .hero canvas {
+  visibility: hidden;
 }
 @media (max-width: 360px) {
   .panelBar :is(button, a) {

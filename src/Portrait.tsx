@@ -92,15 +92,26 @@ function thumbnail(src: string) {
 
 export type Disperse = (distance: number) => void
 
-export function Portrait({ travel }: { travel: RefObject<Disperse | null> }) {
+export function Portrait({
+  travel,
+  animate,
+  onReady,
+}: {
+  travel: RefObject<Disperse | null>
+  animate: boolean
+  onReady: () => void
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const signature = useRef<SVGSVGElement>(null)
   useEffect(() => {
     const canvas = ref.current!
     const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    if (!ctx) {
+      onReady()
+      return
+    }
     const paths = signature.current!.querySelectorAll('path')
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let complete = false
     const photo = new Image()
     const stamps = projects.map((p) => thumbnail(p.image))
     let field: ReturnType<typeof makeField> | undefined
@@ -116,7 +127,7 @@ export function Portrait({ travel }: { travel: RefObject<Disperse | null> }) {
         h = canvas.clientHeight
       // Don't let time spent downloading the image or in a background tab
       // skip the reveal. Once assembled the canvas stops animating.
-      elapsed = motion.matches
+      elapsed = !animate
         ? end
         : Math.min(end, elapsed + Math.min(0.08, Math.max(0, now - last) / 1000))
       last = now
@@ -149,6 +160,10 @@ export function Portrait({ travel }: { travel: RefObject<Disperse | null> }) {
         }
       }
       if (elapsed < end) frame = requestAnimationFrame(draw)
+      else if (!complete) {
+        complete = true
+        onReady()
+      }
     }
     travel.current = (value) => {
       if (value === distance) return
@@ -177,12 +192,12 @@ export function Portrait({ travel }: { travel: RefObject<Disperse | null> }) {
         observer.observe(canvas)
       } else resize()
     }
-    const timer = window.setTimeout(begin, motion.matches ? 0 : 1580)
-    motion.addEventListener('change', begin)
+    const timer = window.setTimeout(begin, animate ? 1580 : 0)
     photo.onload = () => {
       if (started) resize()
     }
     photo.onerror = () => {
+      onReady()
       paths.forEach((p) => {
         p.style.strokeDashoffset = '0'
       })
@@ -193,24 +208,25 @@ export function Portrait({ travel }: { travel: RefObject<Disperse | null> }) {
       photo.onload = photo.onerror = null
       clearTimeout(timer)
       observer.disconnect()
-      motion.removeEventListener('change', begin)
       cancelAnimationFrame(frame)
     }
-  }, [travel])
+  }, [travel, animate, onReady])
   return (
     <>
-      <div className="opening" aria-hidden="true">
-        <svg
-          viewBox="0 0 78 44"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="7"
-          strokeLinejoin="bevel"
-        >
-          <path pathLength="1" d="M4 40L21 4 38 40M11 28H31" />
-          <path pathLength="1" d="M73 10A18 18 0 1 0 73 34" />
-        </svg>
-      </div>
+      {animate && (
+        <div className="opening" aria-hidden="true">
+          <svg
+            viewBox="0 0 78 44"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="7"
+            strokeLinejoin="bevel"
+          >
+            <path pathLength="1" d="M4 40L21 4 38 40M11 28H31" />
+            <path pathLength="1" d="M73 10A18 18 0 1 0 73 34" />
+          </svg>
+        </div>
+      )}
       <svg
         ref={signature}
         className="signature"
