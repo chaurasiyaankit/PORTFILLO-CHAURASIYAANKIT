@@ -19,7 +19,7 @@ import {
 } from 'simple-icons'
 import { projects } from './data'
 
-const logos = [
+export const logos = [
   siReact,
   siPython,
   siPostgresql,

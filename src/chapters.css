@@ -1,0 +1,696 @@
+.chapters {
+  --ink: #090909;
+  --paper: #f7f7f5;
+  --edge: 6.5vw;
+  --nav: 68px;
+  color: var(--paper);
+  background: var(--ink);
+}
+.chapterNav,
+.chapterNav > div,
+.location,
+.emailLine,
+.networks,
+.formEnd,
+.footline {
+  display: flex;
+  align-items: center;
+}
+.chapterNav {
+  height: var(--nav);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  justify-content: space-between;
+  padding: 0 3%;
+  background: #090909f5;
+  border-bottom: 1px solid #ffffff1c;
+}
+.chapterNav > div {
+  gap: clamp(22px, 3vw, 60px);
+  font-size: 14px;
+}
+.chapterNav > div a {
+  position: relative;
+  padding: 10px 0;
+  color: #bbb;
+}
+.chapterNav > div a[aria-current] {
+  color: white;
+}
+.chapterNav a[aria-current]:before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+.chapterNav > a:last-child,
+.emailLine button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #525252;
+  border-radius: 50%;
+  justify-content: center;
+}
+.chapterNav > a:last-child:hover,
+.emailLine button:hover {
+  background: white;
+  color: black;
+  opacity: 1;
+}
+.chapter {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6vw;
+  padding: clamp(64px, 6.2vw, 120px) var(--edge);
+  min-height: calc(100svh - var(--nav));
+  scroll-margin-top: var(--nav);
+  overflow: clip;
+}
+.chapter h2 {
+  margin: 0 0 2.4vw;
+  font-size: clamp(92px, 10.8vw, 235px);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.chapter .pill {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px 22px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  gap: 20px;
+}
+.chapter .pill svg,
+.footline svg,
+.networks svg {
+  transition: transform 0.32s;
+}
+.chapter .pill:hover {
+  opacity: 1;
+  background: #ddd;
+}
+.chapter .pill:hover svg {
+  transform: translateY(3px);
+}
+#contact .pill:hover svg,
+.networks a:hover svg {
+  transform: translate(2px, -2px);
+}
+.location {
+  gap: 7px;
+  font-size: 14px;
+  color: #ccc;
+  letter-spacing: -0.01em;
+  margin-bottom: 22px;
+}
+.bio p,
+.invitation p {
+  font-size: clamp(16px, 1.26vw, 27px);
+  line-height: 1.55;
+  letter-spacing: -0.018em;
+  font-weight: 400;
+  margin: 0 0 1.1em;
+  color: #b9b9b9;
+  max-width: 50ch;
+}
+.bio .lead {
+  text-wrap: balance;
+  color: var(--paper);
+  font-size: clamp(22px, 2vw, 40px);
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.85em;
+}
+.bio strong {
+  color: white;
+  font-weight: 500;
+}
+.bio .pill {
+  margin-top: 12px;
+}
+.bioArt {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1/1.1;
+  width: 110%;
+  margin-left: -5%;
+}
+.bioArt img {
+  display: block;
+  position: absolute;
+  width: 88%;
+  left: 6%;
+  height: auto;
+  mask-image: linear-gradient(black 69%, transparent 99%);
+}
+.autograph {
+  width: 110%;
+  left: -5%;
+  top: 15%;
+  position: absolute;
+  transform: rotate(-13deg) scaleY(1.18);
+  color: #aaa;
+}
+.pixelCurtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  pointer-events: none;
+}
+.chapters:not(.noMotion) .pixelCurtain i {
+  background: var(--ink);
+  margin: -1px;
+}
+.entered .pixelCurtain i {
+  animation: tileAway 0.5s ease-in both;
+}
+.entered .autograph path {
+  stroke-dasharray: 1;
+  animation: inkStroke 0.27s ease-out both;
+}
+.entered .autograph path:first-child {
+  animation-duration: 1.5s;
+}
+@keyframes tileAway {
+  to {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+@keyframes inkStroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.entered h2,
+.entered .bio > p,
+.entered .domain,
+.entered form label,
+.entered .invitation p {
+  animation: rise 0.8s cubic-bezier(0.18, 0.77, 0.2, 1) both;
+}
+.entered .bio > p,
+.entered .invitation p {
+  animation-delay: 0.14s;
+}
+.entered :is(.domain, form label):nth-child(2) {
+  animation-delay: 0.06s;
+}
+.entered :is(.domain, form label):nth-child(3) {
+  animation-delay: 0.12s;
+}
+.entered :is(.domain, form label):nth-child(4) {
+  animation-delay: 0.18s;
+}
+.entered .domain:nth-child(5) {
+  animation-delay: 0.24s;
+}
+.entered .domain:nth-child(6) {
+  animation-delay: 0.3s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#skills {
+  color: var(--ink);
+  background: var(--paper);
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+}
+.skillArt h2 {
+  margin-bottom: 1vw;
+}
+.skillArt sup {
+  display: inline-block;
+  vertical-align: top;
+  margin-top: 1.2em;
+  letter-spacing: -0.03em;
+}
+.globeFrame {
+  position: relative;
+  isolation: isolate;
+  width: min(94%, 53svh);
+  aspect-ratio: 1;
+  margin: 1.5vw auto 0 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 53% 39%, #fff 8%, transparent 63%),
+    radial-gradient(circle, #deded9 10%, transparent 71%);
+}
+.globeFrame:before,
+.globeFrame:after {
+  content: '';
+  position: absolute;
+  inset: 11% -8%;
+  border-radius: 50%;
+  transform: rotate(-29deg) scaleY(0.46);
+  border: 1.5px solid #a7a7a4;
+}
+.globeFrame:after {
+  inset: 0;
+  transform: rotate(33deg) scaleX(0.69);
+  border-color: #c1c1bf;
+}
+.skillGlobe {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed #c9c9c6;
+}
+.skillGlobe span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 16%;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 1px solid #0000000c;
+  border-radius: 25%;
+  box-shadow:
+    0 8px 20px #0001,
+    0 2px 4px #0001;
+}
+.skillGlobe svg {
+  width: 58%;
+  height: 58%;
+}
+.entered .globeFrame {
+  animation: spinIn 1.25s cubic-bezier(0.16, 0.75, 0.24, 1) both;
+}
+@keyframes spinIn {
+  from {
+    opacity: 0;
+    transform: scale(0.38) rotate(-48deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.domains {
+  border-bottom: 1px solid #b7b7b5;
+}
+.domain {
+  border-top: 1px solid #b7b7b5;
+}
+.domain h3 {
+  font-size: clamp(24px, 2.5vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.domain button {
+  width: 100%;
+  padding: clamp(19px, 1.8vw, 38px) 0;
+  gap: 2.2vw;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.domain button span {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: #666;
+  font-weight: 400;
+}
+.domain button svg {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.5;
+  transition: rotate 0.35s;
+}
+.domain button[aria-expanded='false']:hover svg {
+  rotate: 90deg;
+}
+.tools {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.tools[aria-hidden='false'] {
+  grid-template-rows: 1fr;
+}
+.tools ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  align-items: flex-start;
+  column-gap: 8px;
+}
+.tools li {
+  padding: 8px 15px;
+  margin-bottom: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 30px;
+  font-size: clamp(14px, 1.07vw, 25px);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.tools li:last-child {
+  margin-bottom: clamp(26px, 2.2vw, 46px);
+}
+.tools[aria-hidden='true'] li {
+  opacity: 0;
+  transform: translateY(12px);
+}
+#contact {
+  padding-bottom: 30px;
+  grid-template-rows: 1fr auto;
+  row-gap: 6vw;
+}
+.invitation h2 {
+  white-space: nowrap;
+}
+.invitation p {
+  max-width: 32ch;
+  font-size: clamp(19px, 1.55vw, 34px);
+  letter-spacing: -0.03em;
+}
+.emailLine {
+  gap: 14px;
+  margin: 2.4vw 0 1.4vw;
+}
+.emailLine > a {
+  font-size: clamp(18px, 2.1vw, 42px);
+  letter-spacing: -0.045em;
+  border-bottom: 1px solid #999;
+  padding-bottom: 3px;
+}
+.emailLine button {
+  flex-shrink: 0;
+}
+.emailLine svg {
+  width: 16px;
+}
+.networks {
+  gap: clamp(14px, 2vw, 45px);
+  font-size: clamp(14px, 1.1vw, 21px);
+}
+.networks svg {
+  width: 15px;
+}
+.plane {
+  display: block;
+  width: 85%;
+  margin: 2.4vw 0 0;
+  overflow: visible;
+}
+.plane .trail {
+  color: #9d9d9d;
+}
+.entered .plane .trail {
+  animation: drawTrail 1.8s ease both;
+}
+.entered .plane g {
+  animation: flyIn 1.8s ease both;
+  transform-origin: 465px 36px;
+}
+@keyframes drawTrail {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes flyIn {
+  0% {
+    opacity: 0;
+    transform: translate(-430px, 85px) rotate(71deg) scale(0.2);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-247px, 98px) rotate(15deg) scale(0.62);
+  }
+  60% {
+    transform: translate(-232px, 29px) rotate(-100deg) scale(0.75);
+  }
+  79% {
+    transform: translate(-136px, 61px) rotate(7deg) scale(0.85);
+  }
+  100% {
+    transform: none;
+  }
+}
+#contact form label {
+  display: flex;
+  align-items: baseline;
+  gap: 1.7vw;
+  border-bottom: 1px solid #494949;
+  transition: border-color 0.3s;
+}
+#contact label:focus-within {
+  border-color: white;
+}
+#contact form label span {
+  font-size: 13px;
+  color: #999;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+#contact :is(input, textarea) {
+  font-size: clamp(20px, 1.8vw, 36px);
+  font-weight: 400;
+  padding: clamp(20px, 2vw, 40px) 0;
+  letter-spacing: -0.035em;
+  outline: none;
+  resize: vertical;
+  border: none;
+  min-width: 0;
+}
+#contact :is(input, textarea)::placeholder {
+  color: #ddd;
+}
+#contact :is(input, textarea):focus::placeholder {
+  color: #777;
+}
+.formEnd {
+  gap: 22px;
+  margin-top: 32px;
+}
+.formEnd button {
+  white-space: nowrap;
+}
+.formEnd p {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: #bbb;
+  margin: 0;
+}
+.footline {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  padding-top: 26px;
+  border-top: 1px solid #333;
+  color: #bbb;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+}
+.footline a {
+  color: white;
+}
+.footline a:hover svg {
+  transform: translateY(-3px);
+}
+.noMotion * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 950px) {
+  .chapters {
+    --edge: 5vw;
+  }
+  .chapter {
+    gap: 4vw;
+  }
+  .chapter h2 {
+    margin-bottom: 24px;
+    font-size: 10.5vw;
+  }
+  .chapterNav {
+    padding: 0 5%;
+  }
+  .globeFrame {
+    width: 94%;
+  }
+  .emailLine {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .chapters {
+    --nav: 58px;
+  }
+  .chapterNav > div {
+    font-size: 13px;
+    gap: 4vw;
+  }
+  .chapterNav a[aria-current]:before {
+    left: -8px;
+    width: 4px;
+    height: 4px;
+  }
+  .chapterNav .logo {
+    font-size: 24px;
+  }
+  .chapterNav .logo svg {
+    width: 14px;
+    height: 15px;
+  }
+  .chapterNav > a:last-child {
+    width: 30px;
+    height: 30px;
+  }
+  .chapter,
+  #skills {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 54px var(--edge);
+    min-height: auto;
+    gap: 32px;
+  }
+  .chapter h2 {
+    font-size: clamp(68px, 19vw, 115px);
+    margin-bottom: 22px;
+  }
+  .bioArt {
+    grid-row: 1;
+    width: min(82%, 340px);
+    margin: 0 auto -21px;
+  }
+  .autograph {
+    width: 119%;
+    left: -10%;
+  }
+  .location {
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .bio p,
+  .invitation p {
+    max-width: none;
+  }
+  .bio .lead {
+    font-size: 22px;
+  }
+  .skillArt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .skillArt sup {
+    font-size: 13px;
+    margin: 0.6em 0 0 0.7em;
+  }
+  .globeFrame {
+    margin: 0 3vw 0 0;
+    width: 45%;
+  }
+  .domain button {
+    gap: 18px;
+    font-size: clamp(20px, 5vw, 26px);
+  }
+  .domain button svg {
+    width: 20px;
+    flex-shrink: 0;
+  }
+  .domain button span {
+    font-size: 12px;
+  }
+  .tools li {
+    font-size: 13px;
+    padding: 7px 12px;
+  }
+  .plane {
+    width: 68%;
+    max-width: 260px;
+    margin: 22px 0 -28px auto;
+  }
+  .invitation p {
+    max-width: 34ch;
+  }
+  .emailLine {
+    margin: 25px 0 18px;
+  }
+  .emailLine > a {
+    font-size: clamp(16px, 5.2vw, 26px);
+  }
+  .emailLine button {
+    width: 32px;
+    height: 32px;
+  }
+  #contact form label {
+    gap: 18px;
+  }
+  .formEnd {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footline {
+    margin-top: 20px;
+    font-size: 13px;
+  }
+  #contact {
+    padding-bottom: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .chapterNav > a:last-child {
+    display: none;
+  }
+  .chapterNav > div {
+    gap: 5vw;
+  }
+}
+
+@media (min-width: 951px) and (min-aspect-ratio: 3/2) {
+  .chapter {
+    padding-block: max(32px, 4svh);
+  }
+  .chapter h2 {
+    font-size: clamp(88px, min(10.8vw, 17svh), 220px);
+    margin-bottom: 3svh;
+  }
+  .bioArt {
+    width: min(110%, max(480px, calc(83svh - 62px)));
+    justify-self: center;
+    margin-left: 0;
+  }
+  .bio .lead {
+    font-size: clamp(22px, min(2vw, 3.25svh), 40px);
+  }
+  .bio p {
+    font-size: clamp(16px, min(1.26vw, 2.15svh), 27px);
+  }
+  #contact {
+    row-gap: 3svh;
+  }
+  .plane {
+    width: min(85%, 48svh);
+  }
+}
